@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Hasher</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .tab-container {
+            display: flex;
+            margin-bottom: 30px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .tab.active {
+            background: #007bff;
+            color: white;
+        }
+
+        .tab:hover:not(.active) {
+            background: #e9ecef;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,123,255,0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #28a745;
+        }
+
+        .result h3 {
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+
+        .password-display {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            word-break: break-all;
+            margin: 10px 0;
+        }
+
+        .copy-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .copy-btn:hover {
+            background: #5a6268;
+        }
+
+        .log-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .log-table th,
+        .log-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .log-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .tab {
+                padding: 12px 15px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Password Hasher</h1>
+            <p>Generate secure passwords using your naming conventions</p>
+        </div>
+        
+        <div class="content">
+            <div class="tab-container">
+                <button class="tab active" onclick="showTab('generate')">Generate Password</button>
+                <button class="tab" onclick="showTab('update')">Update Version</button>
+                <button class="tab" onclick="showTab('regenerate')">Regenerate Old</button>
+                <button class="tab" onclick="showTab('log')">View Log</button>
+            </div>
+
+            <!-- Generate Password Tab -->
+            <div id="generate" class="tab-content active">
+                <h2>Generate New Password</h2>
+                <form id="generateForm">
+                    <div class="form-group">
+                        <label for="website">Website/Account:</label>
+                        <input type="text" id="website" name="website" placeholder="e.g., gmail.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="accountName">Your Account Name:</label>
+                        <input type="text" id="accountName" name="accountName" placeholder="e.g., john.doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="salt">Salt:</label>
+                        <input type="text" id="salt" name="salt" placeholder="Your secret salt" required>
+                    </div>
+                    <button type="submit" class="btn">Generate Password</button>
+                </form>
+                <div id="generateResult" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Update Version Tab -->
+            <div id="update" class="tab-content">
+                <h2>Update Password Version</h2>
+                <form id="updateForm">
+                    <div class="form-group">
+                        <label for="updateWebsite">Website/Account:</label>
+                        <input type="text" id="updateWebsite" name="updateWebsite" placeholder="e.g., gmail.com" required>
+                    </div>
+                    <button type="submit" class="btn">Update Version</button>
+                </form>
+                <div id="updateResult" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Regenerate Old Password Tab -->
+            <div id="regenerate" class="tab-content">
+                <h2>Regenerate Old Password</h2>
+                <form id="regenerateForm">
+                    <div class="form-group">
+                        <label for="regWebsite">Website/Account:</label>
+                        <input type="text" id="regWebsite" name="regWebsite" placeholder="e.g., gmail.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regAccountName">Your Account Name:</label>
+                        <input type="text" id="regAccountName" name="regAccountName" placeholder="e.g., john.doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regSalt">Salt:</label>
+                        <input type="text" id="regSalt" name="regSalt" placeholder="Your secret salt" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regVersion">Version Number:</label>
+                        <input type="number" id="regVersion" name="regVersion" placeholder="e.g., 1" required>
+                    </div>
+                    <button type="submit" class="btn">Regenerate Password</button>
+                </form>
+                <div id="regenerateResult" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- View Log Tab -->
+            <div id="log" class="tab-content">
+                <h2>Password Version Log</h2>
+                <button onclick="loadLog()" class="btn">Refresh Log</button>
+                <div id="logResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            // Remove existing alerts
+            const existingAlerts = document.querySelectorAll('.alert');
+            existingAlerts.forEach(alert => alert.remove());
+            
+            // Insert at the top of the content
+            const content = document.querySelector('.content');
+            content.insertBefore(alertDiv, content.firstChild);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => alertDiv.remove(), 5000);
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showAlert('Password copied to clipboard!', 'success');
+            }).catch(() => {
+                showAlert('Failed to copy to clipboard', 'error');
+            });
+        }
+
+        // Generate Password Form
+        document.getElementById('generateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                account: document.getElementById('website').value,
+                password: document.getElementById('accountName').value,
+                salt: document.getElementById('salt').value
+            };
+            
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    const resultDiv = document.getElementById('generateResult');
+                    resultDiv.innerHTML = `
+                        <h3>✅ Password Generated Successfully!</h3>
+                        <p><strong>Website:</strong> ${result.account}</p>
+                        <p><strong>Version:</strong> ${result.version}</p>
+                        <div class="password-display">${result.hashed_password}</div>
+                        <button class="copy-btn" onclick="copyToClipboard('${result.hashed_password}')">Copy Password</button>
+                    `;
+                    resultDiv.style.display = 'block';
+                } else {
+                    showAlert(result.error, 'error');
+                }
+            } catch (error) {
+                showAlert('An error occurred while generating the password', 'error');
+            }
+        });
+
+        // Update Version Form
+        document.getElementById('updateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                account: document.getElementById('updateWebsite').value
+            };
+            
+            try {
+                const response = await fetch('/update-version', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    const resultDiv = document.getElementById('updateResult');
+                    resultDiv.innerHTML = `
+                        <h3>✅ Version Updated Successfully!</h3>
+                        <p>${result.message}</p>
+                    `;
+                    resultDiv.style.display = 'block';
+                    document.getElementById('updateWebsite').value = '';
+                } else {
+                    showAlert(result.error, 'error');
+                }
+            } catch (error) {
+                showAlert('An error occurred while updating the version', 'error');
+            }
+        });
+
+        // Regenerate Password Form
+        document.getElementById('regenerateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                account: document.getElementById('regWebsite').value,
+                password: document.getElementById('regAccountName').value,
+                salt: document.getElementById('regSalt').value,
+                version: document.getElementById('regVersion').value
+            };
+            
+            try {
+                const response = await fetch('/regenerate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    const resultDiv = document.getElementById('regenerateResult');
+                    resultDiv.innerHTML = `
+                        <h3>✅ Password Regenerated Successfully!</h3>
+                        <p><strong>Website:</strong> ${result.account}</p>
+                        <p><strong>Version:</strong> ${result.version}</p>
+                        <div class="password-display">${result.hashed_password}</div>
+                        <button class="copy-btn" onclick="copyToClipboard('${result.hashed_password}')">Copy Password</button>
+                    `;
+                    resultDiv.style.display = 'block';
+                } else {
+                    showAlert(result.error, 'error');
+                }
+            } catch (error) {
+                showAlert('An error occurred while regenerating the password', 'error');
+            }
+        });
+
+        // Load Log Function
+        async function loadLog() {
+            try {
+                const response = await fetch('/log');
+                const logData = await response.json();
+                
+                const logResult = document.getElementById('logResult');
+                
+                if (Object.keys(logData).length === 0) {
+                    logResult.innerHTML = '<p>No log data available.</p>';
+                    return;
+                }
+                
+                let tableHTML = `
+                    <table class="log-table">
+                        <thead>
+                            <tr>
+                                <th>Website/Account</th>
+                                <th>Version</th>
+                                <th>Last Updated</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                for (const [account, info] of Object.entries(logData)) {
+                    tableHTML += `
+                        <tr>
+                            <td>${account}</td>
+                            <td>${info.version}</td>
+                            <td>${info.updated_at}</td>
+                        </tr>
+                    `;
+                }
+                
+                tableHTML += '</tbody></table>';
+                logResult.innerHTML = tableHTML;
+                
+            } catch (error) {
+                showAlert('An error occurred while loading the log', 'error');
+            }
+        }
+
+        // Load log when log tab is shown
+        document.querySelector('[onclick="showTab(\'log\')"]').addEventListener('click', loadLog);
+    </script>
+</body>
+</html>
